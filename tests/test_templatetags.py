@@ -26,6 +26,18 @@ class TestTagsAndFilters(TestCase):
         self.assertIn("Kurt", out)
         self.assertIn("Dave", out)
 
+    def test_organization_users_tag_query_count(self):
+        template = Template("{% load org_tags %}{% organization_users organization %}")
+        with self.assertNumQueries(1):
+            template.render(Context({"organization": self.nirvana}))
+        for name in ("Pat", "Chris"):
+            user = User.objects.create(username=name.lower(), first_name=name)
+            self.nirvana.add_user(user)
+        with self.assertNumQueries(1):
+            out = template.render(Context({"organization": self.nirvana}))
+        self.assertIn("Pat", out)
+        self.assertIn("Chris", out)
+
     def test_is_owner_org_filter(self):
         self.context = {"organization": self.nirvana, "user": self.kurt}
         out = Template(
